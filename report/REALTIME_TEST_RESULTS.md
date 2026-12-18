@@ -1,13 +1,13 @@
 # Real-Time Detection Engine — Test Results
 
-Generated 2026-12-18 13:26:03Z by `tools/realtime/selftest.py`. Each sealed case pcap is streamed packet-by-packet through `tools/realtime/detectors.py` exactly as live traffic would be; timings use packet timestamps.
+Generated 2026-12-18 14:39:37Z by `tools/realtime/selftest.py`. Each sealed case pcap is streamed packet-by-packet through `tools/realtime/detectors.py` exactly as live traffic would be; timings use packet timestamps.
 
 | Case | Packets | Engine time (s) | Rules fired | Expected rules present | Forbidden rules absent | Result |
 |---|---:|---:|---|---|---|---|
-| case01_ssh_sessions | 107 | 5.54 | SSH-001, SSH-003 | yes | yes | **PASS** |
-| case02_web_sqli | 203 | 4.86 | WEB-001, WEB-002, WEB-003, WEB-004, WEB-005 | yes | yes | **PASS** |
-| case03_dns_tunnel | 890 | 5.99 | DNS-001, DNS-002 | yes | yes | **PASS** |
-| case04_c2_beacon | 2,032 | 3.23 | C2-001, C2-002, C2-003 | yes | yes | **PASS** |
+| case01_ssh_sessions | 107 | 0.26 | SSH-001, SSH-003 | yes | yes | **PASS** |
+| case02_web_sqli | 203 | 0.13 | WEB-001, WEB-002, WEB-003, WEB-004, WEB-005 | yes | yes | **PASS** |
+| case03_dns_tunnel | 890 | 0.17 | DNS-001, DNS-002 | yes | yes | **PASS** |
+| case04_c2_beacon | 2,032 | 0.24 | C2-001, C2-002, C2-003 | yes | yes | **PASS** |
 
 ## Alerts per case
 

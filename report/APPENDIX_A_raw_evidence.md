@@ -493,3 +493,107 @@ Interface #0 info:
 #close	2026-11-18-19-06-19
 ```
 
+
+## case05_live_ssh
+
+### capinfos
+```
+File name:           /home/kali/Forensics-Final/cases/case05_live_ssh/raw/case05.pcap
+Number of packets:   955
+File size:           309 kB
+Data size:           293 kB
+Capture duration:    170.851974 seconds
+Earliest packet time: 2026-12-18 09:39:47.558564
+Latest packet time:   2026-12-18 09:42:38.410538
+```
+
+### zeek/tsv/conn.log — head -n 28
+```
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	conn
+#open	2026-12-18-14-45-02
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	service	duration	orig_bytes	resp_bytes	conn_state	local_orig	local_resp	missed_bytes	history	orig_pkts	orig_ip_bytes	resp_pkts	resp_ip_bytes	tunnel_parents	ip_proto
+#types	time	string	addr	port	addr	port	enum	string	interval	count	count	string	bool	bool	count	string	count	count	count	count	set[string]	count
+1797604787.558564	CtFoHF3KI4fL8kazV1	127.0.0.1	48454	127.0.0.1	5037	tcp	-	0.000010	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604793.542194	CEvePM2SJZPiepfQ8e	127.0.0.1	50216	127.0.0.1	1234	tcp	-	0.000012	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604793.542674	CbOmT829zrJt37IH07	127.0.0.1	51876	127.0.0.1	11434	tcp	-	0.000003	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604793.570557	CJOak1DotiMGNiLzg	127.0.0.1	38514	127.0.0.1	8000	tcp	-	0.000011	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604796.345908	Cm8VH94JRF4ECdIKD2	127.0.0.1	37150	127.0.0.1	8080	tcp	http	0.001063	112	179	SF	T	T	0	ShADadfF	6	432	6	499	-	6
+1797604796.655500	CBAjWt10Ni1l9pUY1d	127.0.0.1	37154	127.0.0.1	8080	tcp	http	0.000762	117	179	SF	T	T	0	ShADadfF	6	437	6	499	-	6
+1797604796.967388	CDH5bL1I0J9MhCwhej	127.0.0.1	37164	127.0.0.1	8080	tcp	http	0.001118	116	179	SF	T	T	0	ShADadfF	6	436	6	499	-	6
+1797604797.277960	C3ugBK1kRPSGoh07N5	127.0.0.1	37166	127.0.0.1	8080	tcp	http	0.000979	119	179	SF	T	T	0	ShADadfF	6	439	6	499	-	6
+1797604802.280449	CyQHwE4sVEZCuUyadd	127.0.0.1	47192	127.0.0.1	20	tcp	-	0.000010	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604802.300985	CsCFK01KjFJCYtdMT1	127.0.0.1	40438	127.0.0.1	21	tcp	-	0.000019	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604802.321365	CMvjIU1pcvJEAS5ODh	127.0.0.1	47232	127.0.0.1	22	tcp	-	0.000010	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604802.341930	CAnsj53Y08sUO5BR7d	127.0.0.1	56604	127.0.0.1	23	tcp	-	0.000024	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604802.362372	CdWyVn2hNJhuG0qYEl	127.0.0.1	60608	127.0.0.1	24	tcp	-	0.000014	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604802.382669	CPG7sI3Zt9KKnBpV4	127.0.0.1	45732	127.0.0.1	25	tcp	-	0.000012	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604802.403063	CnZEYD4uUJudmza0v6	127.0.0.1	59700	127.0.0.1	26	tcp	-	0.000013	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604802.423466	CfEAkC2aGJgqPdcxC9	127.0.0.1	51224	127.0.0.1	27	tcp	-	0.000013	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604802.443813	CEixkS3oE1isSchyca	127.0.0.1	57860	127.0.0.1	28	tcp	-	0.000014	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604802.464217	CUTQcO1rvpIlhOxZmh	127.0.0.1	39004	127.0.0.1	29	tcp	-	0.000014	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604802.484581	CQwHzL3i66mDUFUEq5	127.0.0.1	52978	127.0.0.1	30	tcp	-	0.000017	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604802.505033	CCY0awRZVVda0CEA2	127.0.0.1	40670	127.0.0.1	31	tcp	-	0.000014	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+```
+
+### zeek/tsv/conn.log — tail -n 12
+```
+1797604831.522031	CQp5WF28nzOxjwAxwk	127.0.0.1	39528	127.0.0.1	53531	udp	-	0.000260	99	152	SF	T	T	0	Dd	1	127	1	180	-	17
+1797604831.672631	CCq5jB2Bo8F2cieSo7	127.0.0.1	41964	127.0.0.1	53531	udp	-	0.000136	99	152	SF	T	T	0	Dd	1	127	1	180	-	17
+1797604831.823256	CvybSF3cnEZsChUMHc	127.0.0.1	59909	127.0.0.1	53531	udp	-	0.000122	99	152	SF	T	T	0	Dd	1	127	1	180	-	17
+1797604831.974042	CjFcWg3RRei2jhaAP	127.0.0.1	49239	127.0.0.1	53531	udp	-	0.000237	99	152	SF	T	T	0	Dd	1	127	1	180	-	17
+1797604832.124772	CrLGDg1r6AlNffyTji	127.0.0.1	47130	127.0.0.1	53531	udp	-	0.000147	99	152	SF	T	T	0	Dd	1	127	1	180	-	17
+1797604832.275377	CsCOVX2iRaLOBeL4Ze	127.0.0.1	56765	127.0.0.1	53531	udp	-	0.000175	99	152	SF	T	T	0	Dd	1	127	1	180	-	17
+1797604832.425993	CweWXM3MXiX7YNUYa5	127.0.0.1	43964	127.0.0.1	53531	udp	-	0.000115	99	152	SF	T	T	0	Dd	1	127	1	180	-	17
+1797604915.012205	CqLMBToegUVTgDbql	127.0.0.1	52798	127.0.0.1	1234	tcp	-	0.000058	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604915.012944	CmaRLI3n63Xxcx0bNb	127.0.0.1	56104	127.0.0.1	11434	tcp	-	0.000069	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604915.028449	C7l9V83jT1Q5eOWzjj	127.0.0.1	35550	127.0.0.1	8000	tcp	-	0.000039	0	0	REJ	T	T	0	Sr	1	60	1	40	-	6
+1797604793.404563	CLeDik1CfbZe7vvRac	127.0.0.1	49374	127.0.0.1	35804	tcp	-	165.005975	216	0	OTH	T	T	0	Da	12	840	12	624	-	6
+#close	2026-12-18-14-45-02
+```
+
+### zeek/tsv/ssh.log — head -n 28
+```
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	ssh
+#open	2026-12-18-14-45-02
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	version	auth_success	auth_attempts	direction	client	server	cipher_alg	mac_alg	compression_alg	kex_alg	host_key_alg	host_key_fingerprint	remote_location.country_code	remote_location.region	remote_location.city	remote_location.latitude	remote_location.longitude
+#types	time	string	addr	port	addr	port	count	bool	count	enum	string	string	string	string	string	string	string	string	string	string	string	double	double
+1797604813.159106	CZ7WTh22QXp9qqGJj	127.0.0.1	49536	127.0.0.1	2222	2	T	1	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604808.337851	CTW9ykRts4HhdKfqa	127.0.0.1	49400	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604808.724394	CiXtAV20PfSwOuMRW6	127.0.0.1	49410	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604809.147730	CfoqdU21BSvjcI535b	127.0.0.1	49422	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604809.537050	CHr5134EadIM5bBc8j	127.0.0.1	49438	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604809.928203	CxQqMy4Ocv1qgtwEO4	127.0.0.1	49450	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604810.319770	CihNnh19LGuBhcnCq	127.0.0.1	49460	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604810.743780	CDVV1c3SFDzb9Y1E73	127.0.0.1	49472	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604811.167683	Cdhvc14ti3KOmKhv9e	127.0.0.1	49488	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604811.563499	Cypg1A2IErTTTZKwA3	127.0.0.1	49492	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604811.954907	CZksqh1D2O4TgzUqmg	127.0.0.1	49504	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604812.344960	CdaLNVCVofu78QYk4	127.0.0.1	49518	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604812.765096	CsjPWx1A3PkikyXL33	127.0.0.1	49528	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+#close	2026-12-18-14-45-02
+```
+
+### zeek/tsv/ssh.log — tail -n 12
+```
+1797604808.724394	CiXtAV20PfSwOuMRW6	127.0.0.1	49410	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604809.147730	CfoqdU21BSvjcI535b	127.0.0.1	49422	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604809.537050	CHr5134EadIM5bBc8j	127.0.0.1	49438	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604809.928203	CxQqMy4Ocv1qgtwEO4	127.0.0.1	49450	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604810.319770	CihNnh19LGuBhcnCq	127.0.0.1	49460	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604810.743780	CDVV1c3SFDzb9Y1E73	127.0.0.1	49472	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604811.167683	Cdhvc14ti3KOmKhv9e	127.0.0.1	49488	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604811.563499	Cypg1A2IErTTTZKwA3	127.0.0.1	49492	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604811.954907	CZksqh1D2O4TgzUqmg	127.0.0.1	49504	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604812.344960	CdaLNVCVofu78QYk4	127.0.0.1	49518	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+1797604812.765096	CsjPWx1A3PkikyXL33	127.0.0.1	49528	127.0.0.1	2222	2	-	0	-	SSH-2.0-paramiko_5.0.0	SSH-2.0-OpenSSH_10.6p2 Debian-1	aes128-ctr	hmac-sha2-256	none	curve25519-sha256@libssh.org	ssh-ed25519	SHA256:ha6vT2comxr9H7qOWA9UnQdWdbHDwSTs	-	-	-	-	-
+#close	2026-12-18-14-45-02
+```
+

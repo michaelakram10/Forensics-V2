@@ -583,3 +583,7 @@ before ground truth was available, or that agreement with expected values proves
 accuracy, is made. Findings are derived from pcap/Zeek/tshark artifacts and rated under
 the rubric in `report/methodology.md` §5; the ratings in `report/confidence_matrix.md`
 are the committed ratings and no separate "accuracy after unsealing" score is claimed.
+
+## Live case — case05_live_ssh
+
+Profile: **ssh**. 142 connections, 955 packets, 280558 IP bytes. Full evidence: `cases/case05_live_ssh/`. Provenance: supplied pcap (analysis performed live).

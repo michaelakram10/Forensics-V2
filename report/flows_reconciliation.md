@@ -16,6 +16,7 @@ still a genuine cross-tool check.
 | case02_web_sqli | 3 | 3 | 3 | CONFIRMED |
 | case03_dns_tunnel | 1 | 1 | 1 | CONFIRMED |
 | case04_c2_beacon | 52 | 52 | 52 | CONFIRMED |
+| case05_live_ssh | 142 | 142 | 142 | CONFIRMED |
 
 Status compares the flow CSV row count to tshark's stream count. A mismatch would indicate a flow-logging or stream-tracking difference; see each case's `report/verification.md` for the byte-level reconciliation.
 
