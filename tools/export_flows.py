@@ -14,12 +14,11 @@ import json
 import subprocess
 import sys
 from datetime import datetime, timezone
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-CASES = ["case01_ssh_sessions", "case02_web_sqli", "case03_dns_tunnel", "case04_c2_beacon"]
-BASE = {"case01_ssh_sessions": "case01", "case02_web_sqli": "case02",
-        "case03_dns_tunnel": "case03", "case04_c2_beacon": "case04"}
+import case_meta as cm
+
+ROOT = cm.ROOT
+CASES = cm.DEFAULT_CASES
 COLS = ["flow_id", "start_time_utc", "end_time_utc", "src_ip", "src_port", "dst_ip", "dst_port",
         "proto", "service", "conn_state", "orig_pkts", "resp_pkts", "orig_bytes", "resp_bytes",
         "orig_ip_bytes", "resp_ip_bytes", "duration_s"]
@@ -111,9 +110,9 @@ def tshark_streams(pcap):
 
 
 def export(case):
-    cdir = ROOT / "cases" / case
+    cdir = cm.case_path(case)
     conn = [json.loads(l) for l in (cdir / "zeek/json/conn.log").open()]
-    out = cdir / "flows" / f"{BASE[case]}_flows.csv"
+    out = cdir / "flows" / f"{cm.base(case)}_flows.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=COLS)
@@ -121,7 +120,7 @@ def export(case):
         for i, c in enumerate(sorted(conn, key=lambda r: r["ts"]), 1):
             dur = float(c.get("duration", 0))
             w.writerow({
-                "flow_id": f"{BASE[case]}-{i:04d}",
+                "flow_id": f"{cm.base(case)}-{i:04d}",
                 "start_time_utc": iso(c["ts"]),
                 "end_time_utc": iso(float(c["ts"]) + dur),
                 "src_ip": c.get("id.orig_h", ""),
@@ -140,14 +139,14 @@ def export(case):
                 "duration_s": f"{dur:.6f}",
             })
     (cdir / "flows" / "README.md").write_text(
-        README_TEMPLATE.format(case=case, base=BASE[case]))
-    pcap = cdir / "raw" / f"{BASE[case]}.pcap"
+        README_TEMPLATE.format(case=case, base=cm.base(case)))
+    pcap = cdir / "raw" / f"{cm.base(case)}.pcap"
     return len(conn), tshark_streams(pcap)
 
 
 if __name__ == "__main__":
     rows = []
-    for case in (sys.argv[1:] or CASES):
+    for case in cm.cases(sys.argv[1:]):
         z, t = export(case)
         rows.append((case, z, t))
         print(f"{case}: {z} Zeek flows -> flow CSV; {t} tshark streams")

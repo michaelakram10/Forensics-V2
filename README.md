@@ -39,6 +39,17 @@ sha256sum cases/case02_web_sqli/tshark/http_objects/customers.csv
 Expected: 4 × `OK`; `dnscat.<hex...>` query names; `username/password/Login` and
 `admin/password/Login`; `9b44747e8edc117647021d0730dbde052c09374d15c0280308d3cd32763ca4c6`.
 
+## Presenting this project
+
+For a 25–30 minute live session, follow `docs/PRESENTATION_RUNBOOK.md`: pre-flight checks,
+a minute-by-minute script, and Q&A guardrails. The demo generates Scapy pcaps, captures real
+loopback traffic with dumpcap, analyzes every new pcap into a full case tree, and rebuilds
+every artifact in a disposable clone. One-command start:
+
+```bash
+./tools/run_live_demo.sh /tmp/opencode/forensics-demo /tmp/opencode/live-traffic
+```
+
 ## Layout
 
 ```text

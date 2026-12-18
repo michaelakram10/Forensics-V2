@@ -14,6 +14,8 @@ import urllib.parse as up
 from datetime import datetime, timezone
 from pathlib import Path
 
+import case_meta as cm
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -36,7 +38,7 @@ LINEAR_BINS = np.array([-100000, -10000, -1000, -100, 0, 100, 1000, 10000, 10000
 
 
 def load(case, name):
-    p = ROOT / "cases" / case / "zeek/json" / f"{name}.log"
+    p = cm.case_path(case) / "zeek/json" / f"{name}.log"
     if not p.exists():
         return pd.DataFrame()
     return pd.DataFrame([json.loads(l) for l in p.open()])
@@ -84,8 +86,8 @@ def symlog_ticks(ax):
     ax.set_yticklabels(["-100k", "-10k", "-1k", "-100", "0", "100", "1k", "10k", "100k"], fontsize=7)
 
 
-def swimlane(ax, conn, t0, span, case):
-    if case == "case03_dns_tunnel":
+def swimlane(ax, conn, t0, span, case, prof):
+    if prof == "dns_tunnel":
         return dns_rate_panel(ax, case, t0, span)
     conn = assign_sublanes(conn)
     lanes = sorted(conn["lane"].unique(), key=lambda s: (str(s).rsplit(":", 1)[-1], s))
@@ -104,7 +106,7 @@ def swimlane(ax, conn, t0, span, case):
                  fontsize=9, loc="left")
     ax.legend(handles=[Patch(color=c, label=s) for s, c in STATE_COLORS.items()], fontsize=6, ncol=6, loc="upper right")
     ax.grid(axis="x", alpha=0.25)
-    if case == "case02_web_sqli":
+    if prof == "web_sqli":
         h = load(case, "http")
         if not h.empty:
             ax.scatter(pd.to_numeric(h["ts"], errors="coerce") - t0,
@@ -128,24 +130,27 @@ def dns_rate_panel(ax, case, t0, span):
     ax.bar(edges[:-1], counts, width=step * 0.9, align="edge", color="#e03131",
            label="dnscat2 queries")
 
-    # Measured polling-rate phases for this capture (seconds since first query).
-    phases = [
-        (0.0, 118.8, "1 session", "#1c7ed6"),
-        (118.8, 256.0, "2 sessions", "#f59f00"),
-        (256.0, span, "1 session", "#1c7ed6"),
-    ]
     ytop = ax.get_ylim()[1]
-    for start, end, label, color in phases:
-        ax.axvspan(start, end, color=color, alpha=0.12, lw=0)
-        ax.text((start + end) / 2, ytop * 0.92, label, ha="center", va="top",
-                fontsize=8, color=color, fontweight="bold")
-    for boundary in (118.8, 256.0):
-        ax.axvline(boundary, color="#495057", ls="--", lw=1, alpha=0.8)
+    if case == "case03_dns_tunnel":
+        # Measured polling-rate phases for the committed real capture only.
+        phases = [
+            (0.0, 118.8, "1 session", "#1c7ed6"),
+            (118.8, 256.0, "2 sessions", "#f59f00"),
+            (256.0, span, "1 session", "#1c7ed6"),
+        ]
+        for start, end, label, color in phases:
+            ax.axvspan(start, end, color=color, alpha=0.12, lw=0)
+            ax.text((start + end) / 2, ytop * 0.92, label, ha="center", va="top",
+                    fontsize=8, color=color, fontweight="bold")
+        for boundary in (118.8, 256.0):
+            ax.axvline(boundary, color="#495057", ls="--", lw=1, alpha=0.8)
+        title = "DNS query-rate view (phase boundaries at 118.8 s and 256 s)"
+    else:
+        title = "DNS query-rate view (all queries; no committed phase boundaries)"
 
     ax.set_ylabel(f"DNS queries per {step} s", fontsize=8)
     ax.set_xlim(-step, span + step)
-    ax.set_title("DNS query-rate view (phase boundaries at 118.8 s and 256 s)",
-                 fontsize=9, loc="left")
+    ax.set_title(title, fontsize=9, loc="left")
     ax.legend(fontsize=7, loc="upper right")
     ax.grid(axis="x", alpha=0.25)
 
@@ -221,8 +226,8 @@ def panel_case02(ax, case, conn, t0, span):
         if "INTO OUTFILE" in uri.upper() or "OUTFILE" in uri.upper():
             ax.annotate("INTO OUTFILE staging request", (r["ts"] - t0, r["response_body_len"] + 1),
                         xytext=(-170, 30), textcoords="offset points", arrowprops=dict(arrowstyle="->"), fontsize=7, c="#e03131")
-        if "customers.csv" in uri and "OUTFILE" not in uri.upper():
-            ax.annotate("customers.csv download", (r["ts"] - t0, r["response_body_len"] + 1),
+        if any(x in uri.lower() for x in (".csv", "/dump/", "/download")) and "OUTFILE" not in uri.upper():
+            ax.annotate("staged file download", (r["ts"] - t0, r["response_body_len"] + 1),
                         xytext=(-150, -30), textcoords="offset points", arrowprops=dict(arrowstyle="->"), fontsize=7, c="#1c7ed6")
     ax.set_yscale("log")
     ax.set_ylabel("response body bytes", fontsize=8)
@@ -255,7 +260,9 @@ def panel_case03(ax, case, conn, t0, span):
 
 
 def panel_case04(ax, case, conn, t0, span):
-    c2 = conn[conn["id.resp_p"] == 8443].sort_values("ts")
+    ports = conn["id.resp_p"].value_counts()
+    port = int(ports.index[0]) if len(ports) else 8443
+    c2 = conn[conn["id.resp_p"] == port].sort_values("ts")
     if c2.empty:
         return
     iv = c2["ts"].diff()
@@ -266,13 +273,22 @@ def panel_case04(ax, case, conn, t0, span):
     s0 = c2[c2["conn_state"] == "S0"]
     ax.scatter(s0["ts"] - t0, np.zeros(len(s0)), marker="x", color="#e03131", s=60, label="unanswered SYN (S0)")
     ax.set_ylabel("seconds since previous C2 connection", fontsize=8)
-    ax.set_title("Beacon intervals (all connections to port 8443)", fontsize=9, loc="left")
+    ax.set_title(f"Beacon intervals (all connections to port {port})", fontsize=9, loc="left")
     ax.legend(fontsize=7, loc="upper right")
     ax.set_xlim(-span * 0.01, span * 1.01)
 
 
-PANELS = {"case01_ssh_sessions": panel_case01, "case02_web_sqli": panel_case02,
-          "case03_dns_tunnel": panel_case03, "case04_c2_beacon": panel_case04}
+def panel_generic(ax, case, conn, t0, span):
+    counts = conn["id.resp_p"].value_counts().sort_index()
+    ax.bar([str(p) for p in counts.index], counts.values, color="#1c7ed6")
+    ax.set_ylabel("Zeek connections", fontsize=8)
+    ax.set_title("Connections by destination port (generic view)", fontsize=9, loc="left")
+    ax.grid(axis="y", alpha=0.25)
+
+
+PANELS = {"ssh": panel_case01, "web_sqli": panel_case02,
+          "dns_tunnel": panel_case03, "c2_beacon": panel_case04,
+          "unknown": panel_generic}
 
 
 def build(case):
@@ -280,16 +296,18 @@ def build(case):
     if conn.empty:
         print("skip", case, "(no conn.log)")
         return
+    prof = cm.profile(case)
     t0 = conn["ts"].min()
     span = float((conn["ts"] + conn["duration"]).max() - t0)
     fig, axes = plt.subplots(3, 1, figsize=(14, 10), constrained_layout=True)
-    swimlane(axes[0], conn, t0, span, case)
+    swimlane(axes[0], conn, t0, span, case, prof)
     bytes_panel(axes[1], conn, t0, span)
-    PANELS[case](axes[2], case, conn, t0, span)
+    PANELS[prof](axes[2], case, conn, t0, span)
     axes[2].set_xlabel("seconds since first packet", fontsize=9)
     start = datetime.fromtimestamp(t0, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-    fig.suptitle(f"{CASES[case]}\nfirst packet {start} UTC  |  source: Zeek JSON logs", fontsize=11)
-    out = ROOT / "cases" / case / "viz" / f"{case}_timeline.png"
+    title = CASES.get(case, cm.TITLES.get(prof, prof))
+    fig.suptitle(f"{title}\nfirst packet {start} UTC  |  source: Zeek JSON logs", fontsize=11)
+    out = cm.case_path(case) / "viz" / f"{Path(case).name}_timeline.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=220)
     plt.close(fig)
@@ -297,5 +315,5 @@ def build(case):
 
 
 if __name__ == "__main__":
-    for c in (sys.argv[1:] or list(CASES)):
+    for c in cm.cases(sys.argv[1:]):
         build(c)
