@@ -3,11 +3,10 @@
 import json
 import statistics as st
 import sys
-from pathlib import Path
+import case_meta as cm
 
-ROOT = Path(__file__).resolve().parents[1]
 case = sys.argv[1] if len(sys.argv) > 1 else "case04_c2_beacon"
-conn = [json.loads(l) for l in open(ROOT / "cases" / case / "zeek/json/conn.log")]
+conn = [json.loads(l) for l in (cm.case_path(case) / "zeek/json/conn.log").open()]
 groups = {}
 for c in conn:
     groups.setdefault((c["id.orig_h"], c["id.resp_h"], c["id.resp_p"]), []).append(c)

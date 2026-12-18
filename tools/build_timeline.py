@@ -6,15 +6,17 @@ import re
 import statistics as st
 import sys
 from datetime import datetime, timezone
-from pathlib import Path
 from urllib.parse import unquote
 
-ROOT = Path(__file__).resolve().parents[1]
+import case_meta as cm
+
+ROOT = cm.ROOT
 case = sys.argv[1]
+prof = cm.profile(case)
 
 
 def load(name):
-    p = ROOT / "cases" / case / "zeek/json" / f"{name}.log"
+    p = cm.case_path(case) / "zeek/json" / f"{name}.log"
     return [json.loads(l) for l in p.open()] if p.exists() else []
 
 
@@ -22,7 +24,7 @@ iso = lambda ts: datetime.fromtimestamp(ts, timezone.utc).isoformat(timespec="mi
 ev = []   # (ts, src, dst, event, evidence_ref)
 
 conn = load("conn")
-if case.startswith("case01"):
+if prof == "ssh":
     by = {}
     for c in conn:
         by.setdefault((c["id.orig_h"], c["id.resp_h"]), []).append(c)
@@ -34,21 +36,25 @@ if case.startswith("case01"):
             opened = sorted({r["id.resp_p"] for r in empty if r["conn_state"] not in ("REJ", "S0")})
             ev.append((empty[0]["ts"], s, d, f"Port scan begins: {len(ports)} ports probed from source port(s) {sorted({r['id.orig_p'] for r in empty})}", f"conn.log uid={empty[0]['uid']}"))
             ev.append((empty[-1]["ts"], d, s, f"Scan ends; answered (open) ports: {opened}", f"conn.log uid={empty[-1]['uid']}"))
-        ssh = sorted([r for r in rows if r["id.resp_p"] == 22 and r.get("orig_bytes", 0) > 0], key=lambda r: r["ts"])
+        # Use Zeek's SSH analyzer rather than a fixed port: live captures use 2222.
+        ssh_uids = {r.get("uid") for r in load("ssh")}
+        ssh_ports = {r["id.resp_p"] for r in rows if r.get("uid") in ssh_uids} or {22}
+        ssh = sorted([r for r in rows if r["id.resp_p"] in ssh_ports and r.get("orig_bytes", 0) > 0],
+                     key=lambda r: r["ts"])
         short = [r for r in ssh if r["duration"] < 5]
         long_ = [r for r in ssh if r["duration"] >= 30]
         if short:
-            ev.append((short[0]["ts"], s, d, f"SSH connection burst begins: {len(short)} short sessions to port 22", f"conn.log uid={short[0]['uid']} .. {short[-1]['uid']}"))
+            ev.append((short[0]["ts"], s, d, f"SSH connection burst begins: {len(short)} short sessions to port {short[0]['id.resp_p']}", f"conn.log uid={short[0]['uid']} .. {short[-1]['uid']}"))
             ev.append((short[-1]["ts"], s, d, "Last short SSH session", f"conn.log uid={short[-1]['uid']}"))
         for r in long_:
             ev.append((r["ts"], s, d, f"Long SSH session starts (duration {r['duration']:.1f} s, orig {r['orig_bytes']} B, resp {r['resp_bytes']} B)", f"conn.log uid={r['uid']}"))
             ev.append((r["ts"] + r["duration"], d, s, "Long SSH session ends", f"conn.log uid={r['uid']}"))
-elif case.startswith("case02"):
+elif prof == "web_sqli":
     for h in load("http"):
         uri = unquote(h.get("uri", ""))
         tag = "SQLi-pattern request" if re.search(r"'|UNION|ORDER BY|OUTFILE|information_schema", uri, re.I) else "HTTP request"
         ev.append((h["ts"], h["id.orig_h"], h["id.resp_h"], f"{tag}: {h['method']} {uri[:110]} -> {h.get('status_code')} ({h.get('response_body_len', 0)} B body)", f"http.log uid={h['uid']} depth={h.get('trans_depth')}"))
-elif case.startswith("case03"):
+elif prof == "dns_tunnel":
     dns = load("dns")
     dom = {}
     for d in dns:
@@ -62,7 +68,7 @@ elif case.startswith("case03"):
             ev.append((rows[-1]["ts"], rows[-1]["id.orig_h"], rows[-1]["id.resp_h"], f"Tunnel-like DNS activity ends: {len(rows)} queries, {uniq} unique, mean length {mean_len:.0f}", f"dns.log uid={rows[-1]['uid']}"))
         else:
             ev.append((rows[0]["ts"], rows[0]["id.orig_h"], rows[0]["id.resp_h"], f"Ordinary DNS for {name}: {len(rows)} queries, {uniq} unique", f"dns.log uid={rows[0]['uid']}"))
-elif case.startswith("case04"):
+elif prof == "c2_beacon":
     groups = {}
     for c in conn:
         groups.setdefault((c["id.orig_h"], c["id.resp_h"], c["id.resp_p"]), []).append(c)
@@ -83,9 +89,14 @@ elif case.startswith("case04"):
             ev.append((big["ts"], s, d, f"Largest upload in group: {big.get('orig_bytes', 0)} B", f"conn.log uid={big['uid']}"))
             dn = max(rows, key=lambda r: r.get("resp_bytes", 0))
             ev.append((dn["ts"], d, s, f"Largest download in group: {dn.get('resp_bytes', 0)} B", f"conn.log uid={dn['uid']}"))
+else:
+    for c in sorted(conn, key=lambda r: r["ts"]):
+        ev.append((c["ts"], c.get("id.orig_h", "?"), c.get("id.resp_h", "?"),
+                   f"Connection to {c.get('id.resp_p', '?')} ({c.get('conn_state', '?')}), {c.get('orig_pkts', 0)}/{c.get('resp_pkts', 0)} packets",
+                   f"conn.log uid={c.get('uid', '?')}"))
 
 ev.sort(key=lambda e: e[0])
-out = ROOT / "cases" / case / "timeline" / "timeline.csv"
+out = cm.case_path(case) / "timeline" / "timeline.csv"
 out.parent.mkdir(parents=True, exist_ok=True)
 with out.open("w", newline="") as f:
     w = csv.writer(f)

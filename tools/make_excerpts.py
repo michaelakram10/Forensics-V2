@@ -1,32 +1,32 @@
 #!/usr/bin/env python3
-"""make_excerpts.py -> focused pcap excerpts under cases/<case>/excerpts/, each hashed.
+"""make_excerpts.py [case ...] -> focused pcap excerpts under cases/<case>/excerpts/.
 
 Excerpts are taken from the sealed originals with tshark display filters. They are
-convenience copies for reviewers; the sealed full pcaps remain authoritative.
+convenience copies for reviewers; the sealed full pcaps remain authoritative. Case
+selection defaults to the four committed cases; analyzer-created cases work too via
+their `report/profile.txt` and `report/base.txt` metadata.
 """
 import subprocess
-from pathlib import Path
+import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-BASE = {"case01_ssh_sessions": "case01", "case02_web_sqli": "case02",
-        "case03_dns_tunnel": "case03", "case04_c2_beacon": "case04"}
-EXCERPTS = {
-    "case01_ssh_sessions": [
-        ("case01_ssh_22.pcap", "tcp.port == 22", "all SSH traffic on port 22"),
+import case_meta as cm
+
+FILTERS = {
+    "ssh": [("ssh_22.pcap", "tcp.port == 22", "all SSH traffic on port 22")],
+    "web_sqli": [
+        ("http.pcap", "http", "all HTTP request/response traffic"),
+        ("outfile.pcap", 'http.request.uri contains "OUTFILE"', "INTO OUTFILE staging request"),
+        ("csv_download.pcap", 'http.request.uri contains "customers.csv"', "staged CSV download"),
     ],
-    "case02_web_sqli": [
-        ("case02_http.pcap", "http", "all HTTP request/response traffic"),
-        ("case02_outfile.pcap", 'http.request.uri contains "OUTFILE"', "INTO OUTFILE staging request"),
-        ("case02_csv_download.pcap", 'http.request.uri contains "customers.csv"', "customers.csv download"),
+    "dns_tunnel": [
+        ("dns_tunnel.pcap", "udp.port == 53", "all DNS traffic to/from the resolver"),
+        ("dnscat_queries.pcap", 'dns.qry.name contains "dnscat"', "dnscat2-tagged DNS queries"),
     ],
-    "case03_dns_tunnel": [
-        ("case03_dns_tunnel.pcap", "udp.port == 53", "all DNS traffic to/from the resolver"),
-        ('case03_dnscat_queries.pcap', 'dns.qry.name contains "dnscat"', "dnscat2-tagged DNS queries"),
+    "c2_beacon": [
+        ("c2_8443.pcap", "tcp.port == 8443", "all C2-port traffic"),
+        ("large_upload.pcap", "tcp.port == 8443 && tcp.len > 1000", "large upload/task packets on C2 port"),
     ],
-    "case04_c2_beacon": [
-        ("case04_c2_8443.pcap", "tcp.port == 8443", "all C2-port traffic"),
-        ("case04_large_upload.pcap", "tcp.port == 8443 && tcp.len > 1000", "large upload/task packets on port 8443"),
-    ],
+    "unknown": [("all_traffic.pcap", None, "all captured packets (generic excerpt)")],
 }
 
 
@@ -34,32 +34,36 @@ def run(cmd):
     subprocess.run(cmd, check=True, capture_output=True, text=True)
 
 
-def main():
+def main(argv=None):
     index = ["# Focused pcap excerpts", "",
              "Created from the sealed originals with `tshark -r <pcap> -Y <filter> -w <out>`. "
              "Each excerpt directory contains a `SHA256SUMS.txt`. The sealed full pcap in "
              "`raw/` remains authoritative.", "",
              "| Case | Excerpt | Filter | What it shows |", "|---|---|---|---|"]
-    for case, items in EXCERPTS.items():
-        cdir = ROOT / "cases" / case
-        src = cdir / "raw" / f"{BASE[case]}.pcap"
+    for case in cm.cases(argv or sys.argv[1:]):
+        prof = cm.profile(case)
+        base = cm.base(case)
+        cdir = cm.case_path(case)
+        src = cdir / "raw" / f"{base}.pcap"
         out_dir = cdir / "excerpts"
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "SHA256SUMS.txt").unlink(missing_ok=True)
-        for name, flt, desc in items:
+        for suffix, flt, desc in FILTERS[prof]:
+            name = f"{base}_{suffix}"
             dst = out_dir / name
-            run(["tshark", "-r", str(src), "-Y", flt, "-w", str(dst)])
+            cmd = ["tshark", "-r", str(src)]
+            if flt:
+                cmd += ["-Y", flt]
+            cmd += ["-w", str(dst)]
+            run(cmd)
             digest = subprocess.run(["sha256sum", str(dst)], capture_output=True,
                                     text=True, check=True).stdout.split()[0]
             with (out_dir / "SHA256SUMS.txt").open("a") as f:
                 f.write(f"{digest}  {name}\n")
-            index.append(f"| {case} | `{name}` | `{flt}` | {desc} |")
-            print(f"wrote {dst.relative_to(ROOT)} ({digest[:12]}...)")
-    index += ["", "Note: for Case 03 the two excerpts are byte-identical because every DNS "
-              "query in that capture carries the `dnscat.` signature — the full DNS excerpt "
-              "is already tunnel-only. Case 01's excerpt contains all 107 frames because "
-              "every connection is to port 22.", ""]
-    (ROOT / "report/excerpts_index.md").write_text("\n".join(index) + "\n")
+            index.append(f"| {case} | `{name}` | `{flt or '(no filter)'}` | {desc} |")
+            print(f"wrote {dst.relative_to(cm.ROOT)} ({digest[:12]}...)")
+    index += ["", "The sealed full pcap in each `raw/` directory remains authoritative.", ""]
+    (cm.ROOT / "report/excerpts_index.md").write_text("\n".join(index) + "\n")
     print("wrote report/excerpts_index.md")
 
 
