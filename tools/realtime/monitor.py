@@ -160,6 +160,8 @@ class Monitor:
         self.stopped = threading.Event()
         self.finished = False
         self.alert_events = deque(maxlen=500)
+        self.events = deque(maxlen=300)      # notable application-layer events (live feed)
+        self.event_count = Counter()
         self.status = "starting"
         label = args.label or (Path(args.pcap).stem if self.mode == "replay" else args.interface)
         stamp = utc().strftime("%Y%m%dT%H%M%SZ")
@@ -225,7 +227,28 @@ class Monitor:
                 self._flush_rate(sec)
             self._sec_pk += 1
             self._sec_by += p.length
+            self._feed(p)
             self.engine.process(p)
+
+    def _feed(self, p: Packet):
+        """Record notable application-layer events for the dashboard's live feed."""
+        if p.http_method:
+            kind, text = "HTTP", f"{p.http_method} {p.http_uri[:140]}"
+        elif p.http_code:
+            kind, text = "HTTP", f"{p.http_code} {p.http_ctype} {p.http_clen:,} B"
+        elif p.dns_name and not p.dns_response:
+            kind, text = "DNS", f"query {p.dns_name[:120]}"
+        elif p.ssh_banner:
+            kind, text = "SSH", f"banner {p.ssh_banner[:80]}"
+        elif p.sni:
+            kind, text = "TLS", f"ClientHello SNI {p.sni}"
+        elif p.proto == "tcp" and p.syn and not p.ack:
+            kind, text = "TCP", f"SYN to port {p.dport}"
+        else:
+            return
+        self.event_count[kind] += 1
+        self.events.append(dict(ts=p.ts, kind=kind, src=f"{p.src}:{p.sport}" if p.sport else p.src,
+                                dst=f"{p.dst}:{p.dport}" if p.dport else p.dst, text=text))
 
     def _flush_rate(self, now_sec):
         self.rate.append((self._sec, self._sec_pk, self._sec_by))
@@ -262,6 +285,7 @@ class Monitor:
                 alerts=alerts_sorted, alert_total=len(alerts),
                 rules_fired=sorted({a["rule"] for a in alerts}),
                 segments=list(self.segments), custody=list(self.custody)[-12:],
+                events=list(self.events)[-80:], event_count=dict(self.event_count),
                 finished=self.finished,
             )
 

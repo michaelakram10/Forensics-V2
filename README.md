@@ -12,11 +12,25 @@ web dashboard** mode.
 > part of the public submission (they remain only on the presenter's private machine when
 > present). The analysis was manual-guided, not blind; no "frozen before unsealing" claim is made.
 
+## Quick start — unified dashboard (3 modes)
+
+```bash
+./realtime.sh dashboard          # open http://127.0.0.1:5000
+```
+
+- **Case Library**: the four cases with all committed data (Zeek, NetFlow, timelines, flows, excerpts, charts, custody) plus re-analysis, cross-case detection matrix and generated reports (`output/cases/`).
+- **Real-Time**: live capture (or paced replay) with detection as packets arrive, built-in loopback attack simulator, and a full report when the session stops (`output/realtime/<session>/`).
+- **PCAP Analysis**: drag & drop a pcap; it is sealed, matched against the four case types and a full report bundle (`REPORT.md`, per-case `.md`, confidence matrix, CSVs) is generated (`output/pcap/<job>/`).
+
+Details: `docs/DASHBOARD.md`. Command-line equivalent: `./realtime.sh report cases` or `./realtime.sh report file.pcap`.
+
 ## Repository contents (what to expect)
 
 - `cases/case01..case04/` — sealed pcaps (`raw/*.pcap` + `.sha256`) and derived artifacts (Zeek/tshark/tcpdump, NetFlow, flows, timelines, charts, excerpts, per-case reports).
 - `tools/` — offline forensic pipeline and rebuild/analysis scripts.
 - `tools/realtime/` — real-time detector engine, Flask dashboard, attack simulator, self-test.
+- `tools/forensics_app/` — unified 3-mode dashboard (Case Library / Real-Time / PCAP Analysis), shared analysis core and report writer.
+- `output/cases/` — generated Case Library report bundles (live-session and upload outputs go to `output/realtime/` and `output/pcap/`, not committed).
 - `tools/deliverables/` — figure/report/deck builders.
 - `realtime.sh` — one-command launcher for realtime + dashboard + analysis.
 - `docs/HOW_TO_RUN.md` — detailed step-by-step guide.

@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Project 09 — one-command launcher for the real-time forensic monitor.
 #
+#   ./realtime.sh dashboard             UNIFIED DASHBOARD: Case Library + Real-Time + PCAP Analysis
+#                                       (http://127.0.0.1:5000, reports under output/)
+#   ./realtime.sh report cases          regenerate the Case Library report bundles (output/cases/)
+#   ./realtime.sh report <file.pcap>    seal + analyse a pcap, write a report bundle (output/pcap/)
 #   ./realtime.sh check                 verify tools, permissions and Python packages
 #   ./realtime.sh test                  replay the 4 sealed cases through the detectors (PASS/FAIL)
 #   ./realtime.sh demo                  live monitor on loopback + attack simulator + dashboard
@@ -59,6 +63,14 @@ check() {
 
 cmd="${1:-help}"; shift || true
 case "$cmd" in
+  dashboard|ui)
+    # Unified dashboard: Case Library + Real-Time + PCAP Analysis (reports under output/)
+    open_browser
+    $PY tools/forensics_app/server.py --port "$PORT" ;;
+  report)
+    [ $# -ge 1 ] || { echo "usage: $0 report <cases|file.pcap> [--no-zeek]"; exit 1; }
+    if [ "$1" = cases ]; then shift; $PY tools/forensics_app/cli.py cases "$@"
+    else $PY tools/forensics_app/cli.py pcap "$@"; fi ;;
   check) check ;;
   test)  $PY tools/realtime/selftest.py ;;
   live)
@@ -95,5 +107,5 @@ case "$cmd" in
     $PY tools/analyze_pcap.py "$PCAP" "$@"
     echo ">>> Case tree written under $WS/cases/ (newest case folder above)." ;;
   *)
-    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
+    sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//' ;;
 esac
