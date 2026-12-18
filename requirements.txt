@@ -8,3 +8,9 @@ numpy==2.4.6
 # versions, so they are deliberately left unpinned rather than guessed.
 markdown
 weasyprint
+
+# Real-time monitor (tools/realtime/) and deliverable builders (tools/deliverables/).
+flask
+paramiko
+python-docx
+python-pptx

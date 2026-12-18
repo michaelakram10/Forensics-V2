@@ -7,7 +7,7 @@
 > script supports it (see the hard-coded list notes below).
 >
 > Analysis remains **manual-guided, not blind** unless a separate human blind
-> check is actually performed (`docs/BLIND_CHECK_TEMPLATE.md`). Any new ratings
+> check is actually performed by a teammate who has not seen the reports. Any new ratings
 > follow `report/methodology.md` Section 5.
 
 ## 0. Before starting — scripts with hard-coded case lists

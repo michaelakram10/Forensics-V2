@@ -29,9 +29,15 @@ def zeek_totals(case):
 
 
 def tshark_totals(pcap):
-    out = run(["tshark", "-r", str(pcap), "-Y", "tcp || udp", "-T", "fields", "-e", "frame.len", "-e", "ip.len"])
-    rows = [l.split("\t") for l in out.splitlines() if l.strip()]
-    return len(rows), sum(int(r[1]) for r in rows if len(r) > 1 and r[1])
+    out = run(["tshark", "-r", str(pcap), "-Y", "tcp || udp", "-T", "fields", "-e", "frame.len", "-e", "ip.len",
+               "-e", "ipv6.plen"])
+    rows = [(l.split("\t") + ["", "", ""])[:3] for l in out.splitlines() if l.strip()]
+
+    def ipb(r):  # IPv4 total length, or IPv6 40-byte header + payload length
+        if r[1]:
+            return int(r[1].split(",")[0])
+        return 40 + int(r[2].split(",")[0]) if r[2] else 0
+    return len(rows), sum(ipb(r) for r in rows)
 
 
 def parse_summary(text):

@@ -245,8 +245,8 @@ awk '/^```/{f=!f; next} f' report/hash_manifest.md | sha256sum -c - \
    queries with dnscat-shaped labels, not a full decrypted dnscat2 session.
 5. **Authored prose.** `regenerate_narrative.py` rebuilds reports, matrix, deck,
    methodology and provenance from computed metrics. They are structurally faithful,
-   not byte-identical to the committed prose. `docs/HUMAN_ONLY_HANDOVER.md` and
-   `docs/PRESENTATION_CHART_CHECK.md` remain human-only and are not claimed complete.
+   not byte-identical to the committed prose. A blind independent check and a
+   slide-size legibility review remain human-only and are not claimed complete.
 6. **Compressed timing.** Live beacon intervals are ~1.2 s so the demo fits the slot;
    the committed Case 04 uses ~57 s intervals.
 7. **Deterministic Scapy.** The lab generators seed their RNG; repeated runs mint the
