@@ -1,34 +1,171 @@
-# Project 09 — Digital Forensics: Network Session Reconstruction
+# Project 09 — Digital Forensics: Network Session Reconstruction (Forensics V2)
 
 This repository contains the submitted digital-forensics project: evidence handling,
 Zeek/tshark/tcpdump analysis, timelines, visualizations, confidence ratings, flow
-exports, pcap excerpts and the final forensic report. The exercise manual
-(`project.md`) is deliberately not included in this public submission.
+exports, pcap excerpts, the final forensic report, and a **real-time monitoring +
+web dashboard** mode.
 
 **Provenance:** Cases 01 and 03 are **real loopback lab captures**; Cases 02 and 04 are
 **synthetic Scapy reconstructions**. See `report/data_provenance.md`.
 
-> The public GitHub submission deliberately **excludes** `project.md`, `lab/` and
-> `ground_truth/`. They remain only on the presenter's private machine, outside this
-> repository. The analysis was manual-guided, not blind; no "frozen before unsealing"
-> claim is made.
+> Public-submission note: `project.md`, `lab/` and `ground_truth/` are intentionally not
+> part of the public submission (they remain only on the presenter's private machine when
+> present). The analysis was manual-guided, not blind; no "frozen before unsealing" claim is made.
+
+## Repository contents (what to expect)
+
+- `cases/case01..case04/` — sealed pcaps (`raw/*.pcap` + `.sha256`) and derived artifacts (Zeek/tshark/tcpdump, NetFlow, flows, timelines, charts, excerpts, per-case reports).
+- `tools/` — offline forensic pipeline and rebuild/analysis scripts.
+- `tools/realtime/` — real-time detector engine, Flask dashboard, attack simulator, self-test.
+- `tools/deliverables/` — figure/report/deck builders.
+- `realtime.sh` — one-command launcher for realtime + dashboard + analysis.
+- `docs/HOW_TO_RUN.md` — detailed step-by-step guide.
+- `docs/PRESENTATION_RUNBOOK.md` — live presentation runbook.
+- `report/` — final report/deck (`.md/.pdf/.docx/.pptx`), methodology, confidence/provenance, hash manifest, test results.
+- `report/realtime_demo/` — recorded realtime demo session (included as a deliverable).
 
 ## Prerequisites
 
-- Zeek 9.0.1 (`/opt/zeek/bin/zeek` and `zeek-cut`).
-- tshark and capinfos 4.6.x (4.6.9 in `report/tool_versions.md`).
-- tcpdump 4.99.6.
-- jq 1.8.2.
-- Python 3.14.7 with the packages in `requirements.txt`:
-  `python3 -m pip install -r requirements.txt`.
-- WeasyPrint and the Python `markdown` package are required for PDF export; both
-  are listed in `requirements.txt`. Their versions are not recorded in
-  `report/tool_versions.md`, so they are left unpinned.
+Run on Linux (tested on Kali). Install system tools:
+
+```bash
+sudo apt update
+sudo apt install -y tshark wireshark-common tcpdump nfdump openssh-server curl openssl jq
+```
+
+Install Python dependencies (includes realtime dashboard + deliverable builders):
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+Notes:
+- **Zeek 9.0.1** (`/opt/zeek/bin/zeek`) is required for the **offline** pipeline (`./realtime.sh analyze`, full rebuild). The real-time monitor/demo/test works without Zeek.
+- `tshark`/`dumpcap`/`capinfos`/`tcpdump`/`nfdump` are used by the pipeline; `openssh-server` is needed for the SSH attack simulation scenario.
+- Allow non-root capture (one time), then **log out and back in**:
+
+```bash
+sudo usermod -aG wireshark $USER
+# then log out/in
+```
+
+## Run line by line (real-time monitor + dashboard)
+
+> Run every command from the repository root.
+
+```bash
+# 1) Go to the project root
+cd /home/kali/Forensics-Final
+```
+
+```bash
+# 2) (One time) install system prerequisites
+sudo apt update
+sudo apt install -y tshark wireshark-common tcpdump nfdump openssh-server curl openssl jq
+```
+
+```bash
+# 3) (One time) install Python dependencies
+python3 -m pip install -r requirements.txt
+```
+
+```bash
+# 4) (One time) allow packet capture without sudo, then LOG OUT and LOG BACK IN
+sudo usermod -aG wireshark $USER
+```
+
+```bash
+# 5) After re-login: verify you are in the wireshark group and tools are ready
+cd /home/kali/Forensics-Final
+groups | grep wireshark
+./realtime.sh check
+```
+Expected: `[ok]` lines and `All required components present.`  
+If port 5000 is busy, prefix commands with `WEB_PORT=5050` (example: `WEB_PORT=5050 ./realtime.sh demo`).
+
+```bash
+# 6) Verify sealed evidence integrity (expected: 4 lines ending with OK)
+for f in cases/*/raw/*.sha256; do (cd "$(dirname "$f")" && sha256sum -c "$(basename "$f")"); done
+```
+
+```bash
+# 7) Run the real-time detection self-test (replays the 4 sealed cases, expected: 4/4 PASS)
+./realtime.sh test
+```
+
+```bash
+# 8) Run the REAL-TIME demo (monitor + attack simulator + web dashboard)
+./realtime.sh demo
+```
+
+What step 8 does:
+- Starts the live monitor on loopback interface `lo`.
+- Opens the dashboard at **http://127.0.0.1:5000** (open manually if no browser opens; disable auto-open with `NO_BROWSER=1`).
+- After ~5 seconds runs the attack simulator on `127.0.0.1` (benign, scan, SSH brute force, SQLi + CSV exfil, DNS tunnel, TLS beacon/upload).
+- Alerts appear in the terminal and on the dashboard in real time (click an alert for evidence details).
+- When the simulator finishes the dashboard stays live; press **Ctrl-C** to stop and write the incident report.
+
+Useful options:
+```bash
+WEB_PORT=5050 ./realtime.sh demo      # use a different dashboard port
+NO_BROWSER=1 ./realtime.sh demo       # do not auto-open a browser
+```
+
+```bash
+# 9) After stopping (Ctrl-C), inspect the generated session and verify evidence hashes
+ls ~/forensics-live/
+# replace <session> with the folder printed by the monitor (e.g. 20261218T..._live_lo)
+cd ~/forensics-live/<session>/evidence && sha256sum -c *.sha256
+```
+
+Session output (`~/forensics-live/<timestamp>_live_lo/`) includes:
+- `INCIDENT_REPORT.md` — incident summary/report
+- `alerts.csv`, `alerts.jsonl`, `summary.json` — alerts and final state
+- `custody_log.csv` — chain of custody
+- `evidence/live_*.pcapng` + `.sha256` — sealed rotating capture segments
+- `evidence/session_merged.pcap` — merged capture for offline analysis
+
+### Two-terminal mode (manual control during presentation)
+
+```bash
+# Terminal 1 — start monitor + dashboard (http://127.0.0.1:5000)
+cd /home/kali/Forensics-Final
+./realtime.sh live lo
+```
+
+```bash
+# Terminal 2 — run scenarios one by one while Terminal 1 is running
+cd /home/kali/Forensics-Final
+./realtime.sh attack scan
+./realtime.sh attack ssh
+./realtime.sh attack sqli
+./realtime.sh attack dns
+./realtime.sh attack beacon
+```
+
+### Monitor a real interface / replay / offline analysis
+
+```bash
+# Show interfaces
+ip -br link
+
+# Live monitor on a real interface (ONLY on networks you own/are authorized to monitor)
+./realtime.sh live eth0
+./realtime.sh live eth0 600           # auto-stop after 10 minutes
+
+# Replay sealed cases on the dashboard
+./realtime.sh replay 2                 # case 2 at 20x
+./realtime.sh replay 4 50              # case 4 at 50x
+
+# Full offline forensic pipeline on a capture (runs in a workspace copy, not the sealed repo)
+./realtime.sh analyze ~/forensics-live/<session>/evidence/session_merged.pcap
+./realtime.sh analyze 2                # analyze a sealed case pcap
+```
 
 ## How to verify my work (60 seconds)
 
 ```bash
-cd Forensics-Final
+cd /home/kali/Forensics-Final
 for f in cases/*/raw/*.sha256; do (cd "$(dirname "$f")" && sha256sum -c "$(basename "$f")"); done
 zeek-cut uid query < cases/case03_dns_tunnel/zeek/tsv/dns.log | head -n 3
 tshark -r cases/case02_web_sqli/raw/case02.pcap -Y 'http.request.method=="POST"' \
@@ -70,7 +207,10 @@ every artifact in a disposable clone. One-command start:
 │       └── report/              # per-case report, notes, verification
 ├── supplementary/               # superseded SYNTHETIC case01/case03 (labelled)
 ├── custody/custody_log.csv
+├── realtime.sh                  # one-command launcher for the real-time monitor
 ├── tools/                       # sealing, Zeek, verification, timelines, exports
+│   ├── realtime/                # live monitor, detectors, dashboard, attack simulator, self-test
+│   └── deliverables/            # figure, DOCX report and PPTX deck builders
 └── report/
     ├── FINAL_REPORT.md / .pdf   # final deliverable
     ├── PRESENTATION.md / .pdf   # presenter slide deck

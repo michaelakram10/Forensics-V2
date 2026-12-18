@@ -2,7 +2,7 @@
 # One-command stage demo: fresh clone -> live traffic -> analyze all pcaps -> full rebuild.
 # The sealed source repository is only read; everything written is in $CLONE or $TRAFFIC.
 set -euo pipefail
-SRC="/home/kali/Forensics-Final"
+SRC="$(cd "$(dirname "$0")/.." && pwd)"
 CLONE="${1:-/tmp/opencode/forensics-demo}"
 TRAFFIC="${2:-/tmp/opencode/live-traffic}"
 
@@ -21,7 +21,12 @@ cd "$CLONE"
 
 echo
 echo "=== A. Generate fresh Scapy pcaps ==="
-python3 tools/live_traffic.py scapy --out "$TRAFFIC"
+LAB="${FORENSICS_LAB:-/home/kali/forensics-p09/lab}"
+if [ -d "$LAB" ]; then
+  python3 tools/live_traffic.py scapy --out "$TRAFFIC" --lab "$LAB"
+else
+  echo "private Scapy lab not found at $LAB (set FORENSICS_LAB=...); skipping step A"
+fi
 
 echo
 echo "=== B. Capture real loopback traffic with dumpcap ==="

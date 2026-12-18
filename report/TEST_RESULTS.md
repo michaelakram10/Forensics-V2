@@ -21,7 +21,7 @@ afterwards.
 | 3 | Full clean-room reproduction from a fresh clone | PASS — all scripts exit 0, all counts `CONFIRMED` |
 | 4 | Failure-mode / tamper gate | PASS — corrupted pcap rejected by `sha256sum -c` and `run_zeek.sh` |
 | 5 | Syntax, structure, ratings, PDF, independent NetFlow | PASS — see outputs below |
-| — | Blind check, real two-VM capture, slide-legibility, rehearsal | NOT TESTABLE BY COMMAND — human-only, see `docs/HUMAN_ONLY_HANDOVER.md` |
+| — | Blind check, real two-VM capture, slide-legibility, rehearsal | NOT TESTABLE BY COMMAND — human-only (see "What this does not prove") |
 
 ## 1. Integrity (main repo, read-only)
 
@@ -314,11 +314,11 @@ case04_c2_beacon: nfdump flows=152 packets=2032 bytes=849392; Zeek/tshark packet
 ```
 
 The PNG check is a **file-level** check only (valid PNG header, 3080 × 2200);
-it does not certify slide-size legibility. See `docs/PRESENTATION_CHART_CHECK.md`.
+it does not certify slide-size legibility, which needs a human review at slide size.
 
 ## What this does not prove
 
-These remain human-only and are documented in `docs/HUMAN_ONLY_HANDOVER.md`:
+These remain human-only:
 the blind independent reconstruction, the real two-host capture and clock
 offsets, visual slide-size legibility of the four PNGs, and the owner
 rehearsal. No command output can honestly satisfy those items.

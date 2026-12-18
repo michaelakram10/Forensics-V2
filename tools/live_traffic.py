@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = Path("/tmp/opencode/live-traffic")
-LAB = Path("/home/kali/forensics-p09/lab")
+LAB = Path(os.environ.get("FORENSICS_LAB", "/home/kali/forensics-p09/lab"))  # private, not in the repo
 
 SCAPY_NAMES = {
     "01": "case01_ssh_bruteforce",

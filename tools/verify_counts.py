@@ -12,15 +12,25 @@ pcap = cdir / "raw" / f"{base}.pcap"
 conn = [json.loads(l) for l in (cdir / "zeek/json/conn.log").open()]
 
 
+def ip_bytes(ip_len, ipv6_plen):
+    """IP-layer bytes of one packet: IPv4 total length, or IPv6 40-byte header + payload length."""
+    if ip_len:
+        return int(ip_len.split(",")[0])
+    if ipv6_plen:
+        return 40 + int(ipv6_plen.split(",")[0])
+    return 0
+
+
 def tshark(flt, *fields):
     cmd = ["tshark", "-r", str(pcap), "-Y", flt, "-T", "fields"] + [x for f in fields for x in ("-e", f)]
     out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
     return [l.split("\t") for l in out.splitlines()]
 
 
-rows = tshark("tcp || udp", "frame.len", "ip.len", "tcp.stream", "udp.stream")
+rows = [r + [""] * (5 - len(r)) for r in
+        tshark("tcp || udp", "frame.len", "ip.len", "tcp.stream", "udp.stream", "ipv6.plen")]
 t_pkts = len(rows)
-t_ip = sum(int(r[1]) for r in rows)
+t_ip = sum(ip_bytes(r[1], r[4]) for r in rows)  # IPv4 and IPv6
 t_frame = sum(int(r[0]) for r in rows)
 t_flows = len({("t", r[2]) for r in rows if r[2]} | {("u", r[3]) for r in rows if len(r) > 3 and r[3]})
 z_pkts = sum(c.get("orig_pkts", 0) + c.get("resp_pkts", 0) for c in conn)
